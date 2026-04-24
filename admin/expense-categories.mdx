@@ -1,0 +1,58 @@
+---
+title: "Manage expense categories for your institution"
+description: "Define named charge types with fixed prices for your institution. The category price is applied automatically when an administrator registers an expense."
+---
+
+Expense categories are the building blocks of the charge system in Wallet SICAI. Each category defines a named charge type — such as "Almuerzo" — with a fixed price in colones (e.g., ₡1500). When an administrator registers an expense for a student, they select a category and the system automatically applies that category's price; no manual amount entry is required. Every category belongs to the institution of the administrator who created it, so categories are isolated per school.
+
+## Creating a category
+
+Navigate to **Gestión de Gastos** from the dashboard and select the categories tab.
+
+<Steps>
+  <Step title="Open the new category form">
+    On the **Gestión de Gastos** page, locate the category creation form on the categories tab.
+  </Step>
+  <Step title="Enter the category name">
+    Type the category name in the **Categoria** field (e.g., `Almuerzo`, `Transporte`, `Materiales`).
+  </Step>
+  <Step title="Set the price">
+    Enter the fixed charge amount in the **Precio** field. The value must be greater than zero.
+  </Step>
+  <Step title="Submit the form">
+    Click **Crear** to save the category. The system records your administrator ID and institution ID automatically. On success, you will see the confirmation message: "Categoría de gasto creada con éxito."
+  </Step>
+</Steps>
+
+<Warning>
+Changing a category's price does not retroactively update existing expense records. Expenses already registered retain the amount that was in effect when they were created.
+</Warning>
+
+## Editing a category
+
+<Steps>
+  <Step title="Open the edit modal">
+    On the categories tab, click the edit action next to the category you want to modify. A modal form opens pre-populated with the current name and price.
+  </Step>
+  <Step title="Update the fields">
+    Change the **Categoria** name, the **Precio**, or both.
+  </Step>
+  <Step title="Save your changes">
+    Submit the modal form. The request is sent via POST to `TiposGastos/EditarTipoGasto`. On success, you will see: "Categoría actualizada con éxito."
+  </Step>
+</Steps>
+
+## Deleting a category
+
+To remove a category, click the delete action next to it on the categories tab. The request is sent via POST to `TiposGastos/EliminarTipoGasto`. The page displays either "Categoría eliminada con éxito." or an error message if the deletion could not be completed.
+
+## Frequently asked questions
+
+<AccordionGroup>
+  <Accordion title="Can I have the same category name at different prices?">
+    Yes. Wallet SICAI does not enforce uniqueness on the category name within an institution. You can create two categories both named "Almuerzo" with different prices (e.g., ₡1000 and ₡1500). However, this can cause confusion when registering expenses, so it is recommended to use distinct names for each price point.
+  </Accordion>
+  <Accordion title="What happens if I delete a category that has existing expenses?">
+    The delete operation removes the category record from the database. If any existing expense records reference the deleted category, those records may lose their type association depending on how the database cascade rules are configured. To avoid data integrity issues, consider retiring a category by renaming it (e.g., appending "[Inactiva]") rather than deleting it outright.
+  </Accordion>
+</AccordionGroup>

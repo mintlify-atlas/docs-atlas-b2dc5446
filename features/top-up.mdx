@@ -1,0 +1,72 @@
+---
+title: "Add funds to a student's wallet"
+description: "Credit funds to a student's wallet by recording the amount, payment mode, and requester details. Triggers update the balance and history automatically."
+---
+
+The **Recargar Saldo** screen lets administrators credit funds to a student's wallet. Every top-up records who requested it — not just which administrator processed it — so there is a full audit trail linking a payment back to the student, the requester, and the processing admin. Balance updates and history insertion are handled automatically by database triggers once the record is saved.
+
+## Processing a top-up
+
+<Steps>
+  <Step title="Open Recargar Saldo">
+    From the main dashboard, click **Recargar Saldo** in the navigation menu.
+
+    If you are already on the **Consulta de Saldo** results screen and have selected a student, you can click **Recargar** from the student detail panel. The form will open with the student's ID and name pre-filled.
+  </Step>
+  <Step title="Identify the student">
+    If you opened the form independently (not from a search result), enter the student's national ID number (cédula) and their full name in the **Cédula del estudiante** and **Nombre del estudiante** fields.
+
+    Both fields are used to locate the student record. If the student is not found, the system displays:
+
+    ```
+    No se pudo realizar la recarga. Estudiante no encontrado.
+    ```
+  </Step>
+  <Step title="Fill in the top-up details">
+    Complete the remaining form fields:
+
+    | Field | Model property | Description |
+    |---|---|---|
+    | Amount | `MontoRecarga` | Whole-number amount to credit |
+    | Payment mode | `ModoPagoRecarga` | Payment method (e.g. cash, transfer) |
+    | Requester first name | `SolicitanteRecargaNombre` | First name of the person requesting the top-up |
+    | Requester last name | `SolicitanteRecargaApellido` | Last name of the requester |
+    | Requester ID | `SolicitanteRecargaCedula` | National ID of the requester |
+    | Requester email | `SolicitanteRecargaEmail` | Email address of the requester |
+  </Step>
+  <Step title="Submit the form">
+    Click **Recargar** to save the transaction. The system performs an institution check before saving (see the note below). On success, the page reloads showing:
+
+    ```
+    Recarga realizada con éxito.
+    ```
+  </Step>
+</Steps>
+
+<Note>
+  Before saving, the system verifies that the logged-in administrator and the target student both belong to the same institution (`InstitucionId`). If they do not match, the top-up is rejected with:
+
+  ```
+  No puede realizar recargas a estudiantes de otra institución.
+  ```
+
+  This check prevents cross-institution transactions in shared deployments.
+</Note>
+
+## What happens after saving
+
+Saving a `Recarga` record triggers two SQL Server triggers automatically:
+
+- **`trg_AumentoMontoEstudiante`** — adds `MontoRecarga` to the student's `MontoActual` balance.
+- **`trg_InsertarHistorialRecarga`** — writes an entry to the top-up history table so the transaction appears in **Historial de Recargas**.
+
+No additional action is required from the administrator.
+
+## Error states
+
+| Situation | Message shown |
+|---|---|
+| Administrator identity cannot be determined | `No se pudo identificar al administrador.` |
+| Administrator or student record not found | `No se pudo realizar la recarga. Administrador o estudiante no encontrado.` |
+| Administrator and student belong to different institutions | `No puede realizar recargas a estudiantes de otra institución.` |
+| Student not matched by cédula or name | `No se pudo realizar la recarga. Estudiante no encontrado.` |

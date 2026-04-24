@@ -1,0 +1,102 @@
+---
+title: "Register and manage student expenses"
+description: "Charge a student's wallet using a predefined expense category, view their full expense history, and reverse any individual charge to credit the amount back."
+---
+
+The **Gestión de Gastos** section lets administrators deduct funds from a student's wallet for specific expense types — such as meals, materials, or services — using a catalogue of predefined categories (TipoGasto). Each category carries a fixed price, so the charge amount is always determined by the category rather than entered manually. Administrators can also view a student's full expense history and reverse individual charges when needed.
+
+## Creating an expense
+
+<Steps>
+  <Step title="Open Gestión de Gastos">
+    From the main dashboard, click **Gestión de Gastos**. The **Gastos** index page opens with two tabs: one for registering a new expense and one for managing expense categories.
+  </Step>
+  <Step title="Find the student">
+    On the **Crear Gasto** tab, enter the student's national ID number (cédula) or full name in the search field and select the correct student from the results.
+
+    If you arrived from **Consulta de Saldo**, the student's cédula and name are pre-filled automatically.
+  </Step>
+  <Step title="Select an expense category">
+    Choose a category from the **Tipo de Gasto** dropdown. Each entry shows the category name and its fixed price. Selecting a category automatically sets `MontoGasto` to the category's `Precio` — you cannot override this amount.
+  </Step>
+  <Step title="Add a description (optional)">
+    Enter a free-text note in the **Descripción** field. This field is optional and stored as `Descripcion` on the `GastosEstudiante` record.
+  </Step>
+  <Step title="Submit the expense">
+    Click **Registrar Gasto**. The system validates the student's balance and institution before saving. On success the page shows:
+
+    ```
+    Gasto registrado con éxito.
+    ```
+
+    The student's `MontoActual` is reduced by the category price.
+  </Step>
+</Steps>
+
+<Warning>
+  The expense will be rejected if the student's current balance (`MontoActual`) is less than the selected category price. Ensure the student has sufficient funds before submitting. If the balance check fails, the system shows:
+
+  ```
+  No se pudo registrar el gasto. Verifique saldo y datos.
+  ```
+</Warning>
+
+The institution check also applies here: the administrator and the student must share the same `InstitucionId`. If they do not, the expense is rejected with:
+
+```
+No puede registrar gastos a estudiantes de otra institución.
+```
+
+## Viewing expense history
+
+<Steps>
+  <Step title="Navigate to Gastos / Buscar">
+    Click **Gestión de Gastos** from the dashboard, then select the **Buscar Estudiante** option (or navigate to `Gastos/Buscar`). Enter the student's name or cédula and submit the search.
+  </Step>
+  <Step title="Open the student's expense history">
+    Click the student in the results list. The **Historial de Gastos** view (`Gastos/Historial`) loads all recorded expense entries for that student.
+  </Step>
+  <Step title="Review the expense records">
+    Each entry in the history shows the following fields:
+
+    | Field | Description |
+    |---|---|
+    | Category (`TipoGastos.Categoria`) | Name of the expense category |
+    | `Descripcion` | Optional free-text note |
+    | `FechaGasto` | Date the expense was registered |
+    | `MontoGasto` | Amount charged |
+    | `EsDevuelto` | Whether the expense has been reversed |
+  </Step>
+</Steps>
+
+## Reversing an expense
+
+To credit an expense amount back to a student:
+
+<Steps>
+  <Step title="Locate the expense entry">
+    Open the student's expense history as described above.
+  </Step>
+  <Step title="Click Devolver">
+    On the expense entry you want to reverse, click **Devolver**. This submits a POST request to `Gastos/DevolverGasto`.
+  </Step>
+  <Step title="Confirm the reversal">
+    On success, the system:
+
+    - Sets `EsDevuelto = true` on the `GastosEstudiante` record.
+    - Credits `MontoGasto` back to the student's `MontoActual` balance.
+    - Reloads the history view with a confirmation message:
+
+      ```
+      La devolución se registró correctamente.
+      ```
+  </Step>
+</Steps>
+
+<Note>
+  An expense can only be reversed once. If a reversal is attempted on an entry where `EsDevuelto` is already `true`, or if the administrator does not belong to the same institution as the student, the operation returns an error and the history view reloads with:
+
+  ```
+  No se pudo registrar la devolución.
+  ```
+</Note>

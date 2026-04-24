@@ -1,0 +1,64 @@
+---
+title: "Generate PDF top-up history reports"
+description: "Generate downloadable PDF reports of student wallet top-ups filtered by date range and, optionally, by the requester who initiated each transaction."
+---
+
+The reports feature lets you export a formatted PDF of all top-up transactions recorded in Wallet SICAI. You can narrow the report to a specific date range and optionally filter by the requester — the person who requested the top-up on behalf of a student. The PDF downloads immediately to your device and includes a grand total of all amounts in the selected period.
+
+## Generating a report
+
+Navigate to **Reportes Historial Recargas** from the main dashboard.
+
+<Steps>
+  <Step title="Open the report form">
+    Click **Reportes Historial Recargas** in the navigation. The form loads with a dropdown pre-populated from all requesters who appear in existing top-up records.
+  </Step>
+  <Step title="Set the start date">
+    Enter a value in the **Fecha inicio** field. This field is required — the report will not generate without it.
+  </Step>
+  <Step title="Set the end date (optional)">
+    Enter a value in the **Fecha fin** field to cover a date range. If you leave this field blank, the report covers only the single day specified by the start date.
+  </Step>
+  <Step title="Filter by requester (optional)">
+    Select a requester from the **Solicitante** dropdown to limit results to top-ups requested by that person. The dropdown is populated from existing records and shows each requester's name and ID. Leave the field empty to include all requesters.
+  </Step>
+  <Step title="Download the PDF">
+    Click **Generar reporte**. The system builds the PDF and your browser downloads it immediately. The filename follows the pattern `ReporteRecargas_YYYYMMDD_YYYYMMDD.pdf` for a date range, or `ReporteRecargas_YYYYMMDD.pdf` for a single day.
+  </Step>
+</Steps>
+
+<Tip>
+Leave **Fecha fin** blank to generate a report for a single day. The filename will contain only the start date, e.g., `ReporteRecargas_20250415.pdf`.
+</Tip>
+
+## What the PDF contains
+
+The generated PDF is formatted with Wallet SICAI branding and structured into three sections.
+
+### Header
+
+- **Wallet SICAI** branding label and the Wallet SICAI logo
+- Report title: "Reporte — Historial de Recargas"
+- Date range: displayed as "Periodo: DD/MM/YYYY al DD/MM/YYYY" for a range, or "Fecha: DD/MM/YYYY" for a single day
+- Solicitante line (only appears when a requester filter was applied)
+
+### Data table
+
+Each row in the table represents one top-up transaction. The columns are:
+
+| Column | Description |
+|---|---|
+| Fecha | Date of the top-up (DD/MM/YYYY) |
+| Solicitante | Full name of the requester |
+| Cédula | National ID number of the requester |
+| Estudiante | Full name of the student whose wallet was topped up |
+| Modo de Pago | Payment mode used for the top-up |
+| Monto | Amount loaded onto the wallet |
+
+Rows alternate between white and a light grey background for readability.
+
+### Footer
+
+- Generation timestamp (date and time the PDF was created)
+- Page numbers in the format "Página X de Y"
+- Grand total of all amounts in the report, displayed in the bottom-right corner

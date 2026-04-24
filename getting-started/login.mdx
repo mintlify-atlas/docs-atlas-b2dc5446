@@ -1,0 +1,87 @@
+---
+title: "Sign in and navigate the admin dashboard"
+description: "Learn how to authenticate with your admin credentials, recover a forgotten password, and navigate the six sections of the Wallet SICAI dashboard."
+---
+
+Wallet SICAI restricts access to institutional administrators. Each administrator account is tied to a single institution, so every action you take — looking up balances, issuing top-ups, or pulling reports — only ever affects students registered to your institution. This page explains how to sign in, what to do if you forget your password, and how to find your way around the dashboard once you are logged in.
+
+## Sign in
+
+<Steps>
+  <Step title="Open the login page">
+    Navigate to `/Cuenta/Login` in your browser. If you have just started the application, this page opens automatically because it is the default route.
+  </Step>
+
+  <Step title="Enter your credentials">
+    The login form contains two required fields:
+
+    - **Email** — your administrator email address (`AdministrativoEmail`)
+    - **Password** — your administrator password (`AdministrativoPassword`)
+
+    Both fields are required. Submitting the form without filling them in displays inline validation messages.
+  </Step>
+
+  <Step title="Submit the form">
+    Click **Iniciar sesión** to submit your credentials.
+
+    - **Successful login** — your credentials are verified against the database. Passwords are stored as SHA-256 hashes with a per-user salt, so they are never compared in plain text. On success, the application creates a `MiCookieAuth` session cookie and redirects you to `/Home/Index` (the admin dashboard).
+    - **Failed login** — if the email is not found or the password does not match, the form reloads with the error message **"Credenciales inválidas"**. No account lockout is applied; you may try again immediately.
+  </Step>
+</Steps>
+
+<Note>
+  Each administrator account is scoped to one institution. After signing in, you can only view and manage students who belong to your institution. There is no cross-institution access.
+</Note>
+
+## Recover a forgotten password
+
+If you cannot remember your password, use the forgot-password flow:
+
+<Steps>
+  <Step title="Request a reset link">
+    On the login page, click the **¿Olvidaste tu contraseña?** link and enter your administrator email address. The application sends a password-reset email to that address.
+  </Step>
+
+  <Step title="Check your inbox">
+    Open the email from Wallet SICAI. It contains a **Restablecer contraseña** button that links to a unique reset URL.
+
+    <Warning>
+      The reset link expires after **30 minutes**. If the link has expired, return to the login page and request a new one.
+    </Warning>
+  </Step>
+
+  <Step title="Set a new password">
+    Click the button in the email to open the reset form. Enter and confirm your new password, then submit. The application hashes the new password with a fresh salt and saves it. You are then redirected back to the login page with a confirmation message.
+  </Step>
+</Steps>
+
+## The admin dashboard
+
+After a successful login you land on `/Home/Index` — the main administration panel. The dashboard displays six action cards, each leading to a different section of the application.
+
+<CardGroup cols={3}>
+  <Card title="Consulta de Saldo" icon="magnifying-glass">
+    Search for a student by ID number or full name to view their current wallet balance.
+  </Card>
+  <Card title="Recargar Saldo" icon="wallet">
+    Add funds to a student's wallet. Locate the student, enter the top-up amount, and confirm.
+  </Card>
+  <Card title="Historial de Recargas por Estudiante" icon="clock-rotate-left">
+    View the full top-up history for a specific student, sorted by date in descending order.
+  </Card>
+  <Card title="Reportes Historial Recargas" icon="file-pdf">
+    Generate and download PDF reports of top-up activity across your institution.
+  </Card>
+  <Card title="Historial de Gastos" icon="sack-dollar">
+    Look up the spending history for a student, including each transaction's category and amount.
+  </Card>
+  <Card title="Gestión de Gastos y Categorías" icon="tags">
+    Create, edit, and remove spending categories and record individual expenses against student balances.
+  </Card>
+</CardGroup>
+
+The sidebar on the left mirrors these six sections and also contains the **Log Out** link at the bottom.
+
+## Sign out
+
+To end your session, click **Log Out** in the sidebar. This calls `Cuenta/Logout`, which signs out the `MiCookieAuth` session cookie and redirects you back to `/Cuenta/Login`. Closing the browser tab without logging out leaves the cookie active until it expires naturally.

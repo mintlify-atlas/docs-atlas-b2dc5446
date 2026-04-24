@@ -1,0 +1,52 @@
+---
+title: "Wallet SICAI: Digital Wallet for Educational Institutions"
+description: "Wallet SICAI helps school administrators manage student digital wallets: top-ups, expenses, transaction history, and downloadable PDF reports."
+---
+
+Wallet SICAI is an administrative web application that gives institutional staff full control over student digital wallets. From a single dashboard, administrators can look up any student's current balance, top up their wallet, register charges against predefined expense categories, review full transaction histories, and export PDF reports — all within the scope of their own institution.
+
+<CardGroup cols={2}>
+  <Card title="System Setup" icon="server" href="/getting-started/setup">
+    Configure the database connection and run the application for the first time.
+  </Card>
+  <Card title="Logging In" icon="right-to-bracket" href="/getting-started/login">
+    Sign in as an administrator and navigate the main dashboard.
+  </Card>
+  <Card title="Balance Inquiry" icon="magnifying-glass" href="/features/balance-inquiry">
+    Search for students by name or ID and view their current wallet balance.
+  </Card>
+  <Card title="Top-Up Wallets" icon="wallet" href="/features/top-up">
+    Add funds to a student's wallet and record payment details.
+  </Card>
+  <Card title="Expense Management" icon="sack-dollar" href="/features/expenses">
+    Register expenses against student wallets using categorized charge types.
+  </Card>
+  <Card title="Transaction History" icon="clock-rotate-left" href="/features/transaction-history">
+    View and reverse top-ups and expense charges per student.
+  </Card>
+  <Card title="Reports" icon="file-pdf" href="/admin/reports">
+    Generate PDF reports of top-up history filtered by date range or requester.
+  </Card>
+  <Card title="Data Model" icon="database" href="/data-model/overview">
+    Understand the entities and relationships that power Wallet SICAI.
+  </Card>
+</CardGroup>
+
+## How it works
+
+Wallet SICAI is built around a multi-institution model. Each administrator belongs to a single institution and can only interact with students enrolled at that institution. This ensures data isolation across schools sharing the same deployment.
+
+<Steps>
+  <Step title="Administrator logs in">
+    Staff authenticate with their institutional email and password. Sessions are managed via secure cookies.
+  </Step>
+  <Step title="Search for a student">
+    Administrators search by student name or national ID number. Results are automatically filtered to their institution.
+  </Step>
+  <Step title="Manage the wallet">
+    Top up the student's balance, register a charge against an expense category, or view the full transaction history.
+  </Step>
+  <Step title="Generate reports">
+    Export a PDF report of all top-up transactions for a selected date range, optionally filtered by the person who requested the top-up.
+  </Step>
+</Steps>

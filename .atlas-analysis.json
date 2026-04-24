@@ -1,0 +1,88 @@
+{
+  "projectType": "saas",
+  "projectName": "Wallet SICAI",
+  "projectDescription": "A web-based digital wallet management system for educational institutions, enabling administrators to manage student balances, process top-ups, track expenses, and generate reports.",
+  "theme": "almond",
+  "primaryColor": "#0d6efd",
+  "lightColor": "#e8f0fe",
+  "darkColor": "#0a58ca",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "getting-started/setup",
+              "getting-started/login"
+            ]
+          },
+          {
+            "group": "Core Features",
+            "pages": [
+              "features/balance-inquiry",
+              "features/top-up",
+              "features/expenses",
+              "features/transaction-history"
+            ]
+          },
+          {
+            "group": "Administration",
+            "pages": [
+              "admin/expense-categories",
+              "admin/reports",
+              "admin/password-reset"
+            ]
+          },
+          {
+            "group": "Data Model",
+            "pages": [
+              "data-model/overview",
+              "data-model/entities"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Cookie-based authentication for institutional administrators",
+    "Student balance inquiry by name or ID number",
+    "Wallet top-up with payment mode tracking and requester info",
+    "Expense registration with category types and automatic balance deduction",
+    "Transaction history per student with refund support (30-day limit)",
+    "Expense categories management (create, edit, delete)",
+    "PDF report generation for top-up history with date range and requester filters",
+    "Password reset via email token with 30-minute expiration",
+    "Multi-institution isolation: admins can only manage their own institution's students",
+    "SQL Server database with EF Core and database triggers for balance updates"
+  ],
+  "publicApiSurface": [
+    "GET /Cuenta/Login — Login page",
+    "POST /Cuenta/Login — Authenticate administrator",
+    "POST /forgot-password — Send password reset email",
+    "GET /reset-password-confirm — Password reset confirmation page",
+    "POST /reset-password-confirm — Process password reset",
+    "GET /Home/Index — Admin dashboard",
+    "GET/POST /DatosEstudiantes/Buscar — Search students and view balance",
+    "GET /DatosEstudiantes/Informacion — Partial view of student details",
+    "GET /RecargarSaldo/Recargar — Top-up form",
+    "POST /RecargarSaldo/Recargar — Process wallet top-up",
+    "GET /Historial/BuscarEstudiante — Search student for history",
+    "GET /Historial/HistorialEstudiante — View student recharge history",
+    "POST /Historial/DevolverRecarga — Refund a top-up",
+    "GET/POST /Gastos/Buscar — Search student for expense history",
+    "GET /Gastos/Historial — View student expense history",
+    "POST /Gastos/DevolverGasto — Refund an expense",
+    "GET/POST /Gastos/CrearGasto — Register an expense",
+    "GET /Reportes/FormularioReportes — Report form",
+    "GET /Reportes/RecargasPorRango — Generate PDF report",
+    "GET /TiposGastos/CrearTipoGasto — Create expense category form",
+    "POST /TiposGastos/CrearTipoGasto — Save new expense category",
+    "GET /TiposGastos/EditarTipoGasto — Edit expense category form",
+    "POST /TiposGastos/EditarTipoGasto — Update expense category",
+    "POST /TiposGastos/EliminarTipoGasto — Delete expense category"
+  ]
+}

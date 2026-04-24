@@ -1,0 +1,127 @@
+---
+title: "Set up Wallet SICAI for your institution"
+description: "Configure the SQL Server connection string and launch the ASP.NET Core application to get Wallet SICAI running in your environment."
+---
+
+Wallet SICAI is an ASP.NET Core MVC application that connects to a SQL Server database. Before you can sign in and manage student wallets, you need to point the application at your database instance and start the server. This guide walks you through every step.
+
+## Prerequisites
+
+Before you begin, make sure you have the following installed and available:
+
+- **.NET 10 SDK** — the application targets `net10.0`. Download from [dotnet.microsoft.com](https://dotnet.microsoft.com/download).
+- **SQL Server instance** — any edition (Express, Developer, or full) running locally or on a reachable host. The database is named `Wallet` by convention.
+
+<Note>
+  The application uses Entity Framework Core 10 with the `Microsoft.EntityFrameworkCore.SqlServer` provider. The `Wallet` database schema must already exist and be seeded before the application can function.
+</Note>
+
+## Set up the application
+
+<Steps>
+  <Step title="Clone or obtain the source code">
+    Obtain the WalletSICAI project and open the root folder, which contains `WalletSICAI.csproj` and `Program.cs`.
+  </Step>
+
+  <Step title="Configure the connection string">
+    Open `appsettings.json` and update the `cadenaSQL` connection string to point to your SQL Server instance.
+
+    The file ships with a machine-specific default:
+
+    ```json appsettings.json
+    {
+      "ConnectionStrings": {
+        "cadenaSQL": "Server=LAPTOP-5SL0DM91;Database=Wallet;Trusted_Connection=True;TrustServerCertificate=True"
+      },
+      "Logging": {
+        "LogLevel": {
+          "Default": "Information",
+          "Microsoft.AspNetCore": "Warning"
+        }
+      },
+      "AllowedHosts": "*"
+    }
+    ```
+
+    Replace the `Server` value with your own SQL Server host. Common formats:
+
+    ```json Windows Authentication (local named instance)
+    {
+      "ConnectionStrings": {
+        "cadenaSQL": "Server=.\\SQLEXPRESS;Database=Wallet;Trusted_Connection=True;TrustServerCertificate=True"
+      }
+    }
+    ```
+
+    ```json SQL Server Authentication (username + password)
+    {
+      "ConnectionStrings": {
+        "cadenaSQL": "Server=myserver;Database=Wallet;User Id=myuser;Password=mypassword;TrustServerCertificate=True"
+      }
+    }
+    ```
+
+    <Warning>
+      Do not commit credentials to source control. For production environments, use [.NET User Secrets](https://learn.microsoft.com/aspnet/core/security/app-secrets) or environment variables to override the connection string instead of editing `appsettings.json` directly.
+    </Warning>
+  </Step>
+
+  <Step title="Restore dependencies">
+    From the project root, restore the NuGet packages:
+
+    ```bash
+    dotnet restore
+    ```
+
+    Key dependencies pulled in include:
+
+    - `Microsoft.EntityFrameworkCore.SqlServer` 10.0.2
+    - `QuestPDF` 2025.12.4 — used for generating PDF reports
+  </Step>
+
+  <Step title="Start the application">
+    Run the application with:
+
+    ```bash
+    dotnet run
+    ```
+
+    The application starts an HTTPS listener. The console output shows the URL, typically `https://localhost:5001` or `https://localhost:7xxx` depending on your launch profile.
+
+    <Note>
+      QuestPDF is configured to run under the **Community** license tier. This is set automatically in `Program.cs` and requires no additional action:
+
+      ```csharp Program.cs
+      QuestPDF.Settings.License = LicenseType.Community;
+      ```
+
+      If you upgrade to a paid QuestPDF plan, change this value to `LicenseType.Professional` or `LicenseType.Enterprise`.
+    </Note>
+  </Step>
+
+  <Step title="Open the application">
+    Navigate to the application in your browser. The default route is configured to redirect directly to the login page:
+
+    ```
+    /Cuenta/Login
+    ```
+
+    This is defined in `Program.cs` as the default controller/action:
+
+    ```csharp Program.cs
+    app.MapControllerRoute(
+        name: "default",
+        pattern: "{controller=Cuenta}/{action=Login}/{id?}");
+    ```
+
+    You should see the Wallet SICAI login screen. Continue to the [sign-in guide](/getting-started/login) to authenticate.
+  </Step>
+</Steps>
+
+## Authentication and session configuration
+
+The application uses cookie-based authentication under the scheme `MiCookieAuth`. Unauthenticated requests are automatically redirected to `/Cuenta/Login`, and logout clears the cookie and redirects back to the login page. No additional configuration is required for this to work in a single-server deployment.
+
+<Tip>
+  For multi-server or load-balanced deployments, configure a shared [Data Protection key ring](https://learn.microsoft.com/aspnet/core/security/data-protection/configuration/overview) so that authentication cookies issued by one server are accepted by all others.
+</Tip>

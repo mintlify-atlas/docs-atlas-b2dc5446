@@ -1,0 +1,98 @@
+---
+title: "Wallet SICAI data model and relationships"
+description: "Explore the core entities, foreign key relationships, and database triggers that define how Wallet SICAI stores institutions, students, top-ups, and expenses."
+---
+
+Wallet SICAI is built on a multi-institution data architecture where every student, administrator, and expense category belongs to a single **Institucione** record. This design means institutions are completely isolated from one another at the data level — one institution's administrators and students can never reference another institution's records. The database is implemented in SQL Server and accessed through an EF Core `DbContext` (`WalletContext`).
+
+## Entity relationship summary
+
+The schema revolves around **Institucione** as the root aggregate. Each institution owns its administrators (**Administrativo**) and students (**Estudiante**). Students accumulate a wallet balance (**MontoActual**) that is modified exclusively by database triggers rather than application code.
+
+The relationships are:
+
+| Parent | Child | Relationship | Constraint name |
+|--------|-------|-------------|-----------------|
+| `Institucione` | `Administrativo` | One-to-many | `FK_Administrativo_Instititucion` |
+| `Institucione` | `Estudiante` | One-to-many | `FK_Estudiantes_Institucion` |
+| `Institucione` | `TiposGasto` | One-to-many | `FK_TipoGasto_Institucion` |
+| `Administrativo` | `TiposGasto` | One-to-many | `FK_TipoGasto_Administrativo` |
+| `Administrativo` | `Recarga` | One-to-many | `FK_Recarga_Administrativo` |
+| `Administrativo` | `PasswordResetToken` | One-to-many | `FK_PasswordResetToken_Administrativo` |
+| `Estudiante` | `Recarga` | One-to-many | `FK_Recarga_Estudiante` |
+| `Estudiante` | `GastosEstudiante` | One-to-many | `FK_Gasto_Estudiante` |
+| `Recarga` | `HistorialRecargaEstudiante` | One-to-many | `FK_Historial_Recarga` |
+| `Estudiante` | `HistorialRecargaEstudiante` | One-to-many | `FK_Historial_Estudiante` |
+| `TiposGasto` | `GastosEstudiante` | One-to-many | `FK_Gasto_Tipo` |
+
+The **HistorialRecargaEstudiante** table acts as a history link between a **Recarga** record and the **Estudiante** it was applied to. It is populated exclusively by a database trigger — application code never inserts into it directly.
+
+```mermaid
+erDiagram
+    Institucione ||--o{ Administrativo : "owns"
+    Institucione ||--o{ Estudiante : "owns"
+    Institucione ||--o{ TiposGasto : "defines"
+    Administrativo ||--o{ Recarga : "processes"
+    Administrativo ||--o{ TiposGasto : "creates"
+    Administrativo ||--o{ PasswordResetToken : "has"
+    Estudiante ||--o{ Recarga : "receives"
+    Estudiante ||--o{ GastosEstudiante : "incurs"
+    Estudiante ||--o{ HistorialRecargaEstudiante : "logged in"
+    Recarga ||--o{ HistorialRecargaEstudiante : "recorded as"
+    TiposGasto ||--o{ GastosEstudiante : "categorises"
+```
+
+<Note>
+  Institution isolation is enforced at the application layer, not by a row-level security policy in SQL Server. Controllers and service methods are responsible for scoping queries to the authenticated administrator's **InstitucionId**. Confirm that every query that crosses entity boundaries filters on this column.
+</Note>
+
+## Database triggers
+
+Three triggers run in the `Recargas` and `GastosEstudiantes` tables. They handle derived state so that the application layer remains free of balance-mutation logic.
+
+### `trg_AumentoMontoEstudiante`
+
+Fires **after insert** on the `Recargas` table. Reads the inserted row's `MontoRecarga` value and adds it to the corresponding student's `MontoActual` in the `Estudiantes` table.
+
+This is the only mechanism that increases a student's wallet balance. The application code must never update `MontoActual` directly.
+
+### `trg_InsertarHistorialRecarga`
+
+Fires **after insert** on the `Recargas` table. Creates a matching row in `HistorialRecargaEstudiante`, linking the new `RecargaId` to the student's `EstudianteId`. This is what feeds the recharge history view.
+
+### `trg_SetMontoGastoFromTipo`
+
+Fires **after insert** on the `GastosEstudiantes` table. Looks up the `Precio` field from the associated `TiposGasto` row and writes it into `MontoGasto` on the newly inserted expense record. Expense amounts are therefore controlled by the expense category, not by the caller.
+
+<Warning>
+  Because `MontoActual` and `MontoGasto` are written by triggers, testing these values in unit tests that bypass SQL Server (for example, using an in-memory EF Core provider) will produce incorrect results. Integration tests that run against a real SQL Server instance are required to verify balance and expense logic.
+</Warning>
+
+## The `vw_HistorialRecargas` view
+
+The view `vw_HistorialRecargas` is mapped in EF Core with `HasNoKey().ToView("vw_HistorialRecargas")` and exposed as `VwHistorialRecargas` on `WalletContext`. It joins `HistorialRecargaEstudiante`, `Recargas`, `Estudiantes`, and `Administrativos` to produce a flat, readable history record per top-up event.
+
+Use this view when displaying top-up history to administrators. Do not attempt to insert or update through it — EF Core will reject the operation because no key is defined.
+
+## Key entities at a glance
+
+<CardGroup cols={2}>
+  <Card title="Institucione" icon="building" href="/data-model/entities#institucione">
+    Root entity. Every administrator, student, and expense category belongs to one institution.
+  </Card>
+  <Card title="Estudiante" icon="graduation-cap" href="/data-model/entities#estudiante">
+    Student record that holds the current wallet balance via the computed **MontoActual** field.
+  </Card>
+  <Card title="Recarga" icon="wallet" href="/data-model/entities#recarga">
+    Top-up transaction processed by an administrator. Triggers update the student balance and history on insert.
+  </Card>
+  <Card title="GastosEstudiante" icon="receipt" href="/data-model/entities#gastosestudiante">
+    Expense charged against a student's wallet. Amount is set automatically from the expense category's price.
+  </Card>
+  <Card title="TiposGasto" icon="tags" href="/data-model/entities#tiposgasto">
+    Expense category that defines the price charged for a particular service at an institution.
+  </Card>
+  <Card title="PasswordResetToken" icon="key" href="/data-model/entities#passwordresettoken">
+    Short-lived token tied to an administrator, used during the password reset flow.
+  </Card>
+</CardGroup>

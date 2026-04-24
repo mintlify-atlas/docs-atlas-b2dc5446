@@ -1,0 +1,87 @@
+---
+title: "View and reverse student transaction history"
+description: "Search for a student and browse their full top-up history, including requester details and payment mode. Reverse any top-up within the 30-day refund window."
+---
+
+The **Historial de Recargas** section gives administrators a chronological view of every top-up that has been applied to a student's wallet. Each record includes the requester's information and the processing administrator's name. Top-ups can be reversed within 30 days of the transaction date; the reversal adjusts the student's balance and permanently marks the record as returned.
+
+## Viewing a student's top-up history
+
+<Steps>
+  <Step title="Open Historial de Recargas">
+    From the main dashboard, click **Historial de Recargas**. The `Historial/BuscarEstudiante` page opens.
+  </Step>
+  <Step title="Search for the student">
+    Enter the student's name or national ID number (cédula) in the search field and submit. Results are filtered to students at your institution.
+
+    If you submit without entering a value, the page shows:
+
+    ```
+    Debe ingresar una cédula o un nombre.
+    ```
+
+    If no matching students are found:
+
+    ```
+    No se encontraron estudiantes en su institución.
+    ```
+  </Step>
+  <Step title="Select the student">
+    Click the student from the results list. The `Historial/HistorialEstudiante` view loads, showing all top-up records for that student ordered from most recent to oldest.
+
+    If the student has no recorded top-ups, the page shows:
+
+    ```
+    No se encontraron recargas para este estudiante.
+    ```
+  </Step>
+  <Step title="Review the history">
+    Each top-up entry shows the following information from the `VwHistorialRecarga` view:
+
+    | Column | Description |
+    |---|---|
+    | `EstudianteCedula` | National ID of the student |
+    | `MontoRecarga` | Amount credited to the wallet |
+    | `FechaRecarga` | Date the top-up was processed |
+    | `SolicitanteRecargaNombreCompleto` | Full name of the person who requested the top-up |
+    | `AdministrativoNombreCompleto` | Name of the administrator who processed the top-up |
+    | `EsDevuelto` | Whether the top-up has been reversed |
+  </Step>
+</Steps>
+
+## Reversing a top-up
+
+<Steps>
+  <Step title="Locate the top-up entry">
+    On the history page, find the top-up you want to reverse.
+  </Step>
+  <Step title="Click Devolver">
+    Click **Devolver** on the entry. This submits a POST request to `Historial/DevolverRecarga`.
+  </Step>
+  <Step title="Confirm the reversal">
+    If the reversal is allowed, the system sets `EsDevuelto = true` on the `Recarga` record, adjusts the student's balance, and redirects to the history view with a success message:
+
+    ```
+    Recarga devuelta correctamente.
+    ```
+  </Step>
+</Steps>
+
+<Warning>
+  A top-up cannot be reversed if it is more than 30 days old. The system calculates the cutoff as `DateTime.Now.AddDays(-30)` and compares it against `FechaRecarga`. If the transaction falls outside this window, the reversal is rejected with:
+
+  ```
+  No se puede devolver una recarga con más de 30 días de antigüedad.
+  ```
+</Warning>
+
+## Error states
+
+| Situation | Message shown |
+|---|---|
+| Top-up has already been reversed | `La recarga ya fue devuelta.` |
+| Top-up is older than 30 days | `No se puede devolver una recarga con más de 30 días de antigüedad.` |
+| Administrator does not belong to the same institution as the student | `Administrador inválido.` |
+| Top-up record not found | `Recarga no encontrada.` |
+
+When a reversal fails, the error message is stored in `TempData["Error"]` and the history page reloads so you can see the existing records and the reason for the failure.

@@ -1,0 +1,51 @@
+---
+title: "Look up a student's current wallet balance"
+description: "Search for a student by name or national ID number and view their profile and current wallet balance, filtered automatically to your institution."
+---
+
+The **Consulta de Saldo** screen lets administrators look up any student enrolled at their institution and see the student's current wallet balance (`MontoActual`) alongside their profile details. Results are always scoped to your institution — you cannot retrieve data for students at other schools.
+
+## Finding a student
+
+<Steps>
+  <Step title="Open Consulta de Saldo">
+    From the main dashboard, click **Consulta de Saldo** in the navigation menu.
+  </Step>
+  <Step title="Enter a search term">
+    In the search field, type either the student's full name or their national ID number (cédula). The field accepts partial matches for both.
+
+    If you submit the form without entering anything, the system shows:
+
+    ```
+    Debe ingresar una cédula o un nombre.
+    ```
+  </Step>
+  <Step title="Review the results">
+    A list of matching students from your institution is displayed. If no students match, the page shows:
+
+    ```
+    No se encontraron estudiantes en su institución.
+    ```
+  </Step>
+  <Step title="View student details and balance">
+    Click on a student in the results list. A detail panel opens showing the student's profile information and their current wallet balance (`MontoActual`).
+  </Step>
+</Steps>
+
+<Note>
+  Search results are always filtered to your institution. The `BuscarEstudiantesPorInstitucionAsync` method in `AuthService` joins the student query against your administrator's `InstitucionId`, so students at other institutions are never returned regardless of the search term.
+</Note>
+
+## What is shown in the detail panel
+
+When you click a student, the `Informacion` action loads the `_EstudianteInformacion` partial view. It displays the following fields:
+
+| Field | Description |
+|---|---|
+| `EstudianteNombreCompleto` | Student's full name |
+| `EstudianteCedula` | National ID number |
+| `EstudianteFechaNacimiento` | Date of birth (formatted as DD/MM/YYYY) |
+| `EstudianteSeccion` | Class section (shows "No asignada" if empty) |
+| `MontoActual` | Current wallet balance in colones (₡) |
+
+From this panel you can proceed directly to top up the student's wallet or register an expense.
